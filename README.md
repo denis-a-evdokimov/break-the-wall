@@ -1,7 +1,9 @@
 # break-the-wall
 A small brick breaker game for the browser.
 
-The current entry is a skeleton; gameplay is not implemented yet.
+Use the left and right arrow keys to move, and Space to serve. Break all bricks
+to win. A miss costs one of three lives; the score and broken bricks remain.
+Restart starts a new round at any time. Touch controls are not implemented yet.
 
 Use Node.js 22.12 or later. Run `npm ci`, then `npx playwright install chromium`
 to install the browser used by the entry test. Run `npm test` to build and test
