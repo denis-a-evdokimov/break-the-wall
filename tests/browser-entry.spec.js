@@ -5,6 +5,7 @@ test('built entry marks the final brick before it scores and the player wins', a
   await page.clock.install();
   await page.goto('./');
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
+  await page.clock.runFor(16);
   await page.keyboard.press('Space');
 
   let previousBall;
