@@ -13,5 +13,6 @@ Chromium. Set `BROWSER_EXECUTABLE_PATH` to use an existing compatible browser.
 Run `npm run build` to build without testing. The build uses relative asset paths
 so it can also work under other site prefixes.
 
-After the owner approves a release, run the Deploy Pages workflow on `main`.
+Enable GitHub Pages with GitHub Actions as its source. After the owner approves
+a release, run the Deploy Pages workflow on `main`.
 The workflow builds that revision and publishes it to GitHub Pages.
