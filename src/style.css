@@ -70,6 +70,15 @@ button:focus-visible {
   border-radius: 2px;
 }
 
+.brick--damaged::after {
+  content: '';
+  position: absolute;
+  inset: 20% 30%;
+  background:
+    linear-gradient(45deg, transparent 42%, #101821 43%, #101821 57%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, #101821 43%, #101821 57%, transparent 58%);
+}
+
 #paddle {
   background: #a7dce2;
   border-radius: 3px;

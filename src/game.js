@@ -90,6 +90,10 @@ function resolveHits(game, hits) {
     return;
   }
   const broken = new Set(hits.filter(hit => hit.kind === 'brick').map(hit => hit.brick));
+  if (game.bricks.length === 1 && broken.has(game.bricks[0]) && !game.bricks[0].damaged) {
+    game.bricks[0].damaged = true;
+    broken.clear();
+  }
   if (broken.size) {
     game.bricks = game.bricks.filter(brick => !broken.has(brick));
     game.score += broken.size;

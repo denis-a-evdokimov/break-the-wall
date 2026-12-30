@@ -3,7 +3,9 @@ A small brick breaker game for the browser.
 
 Use the left and right arrow keys or hold the Left and Right buttons to move.
 Press Space or the Serve button to serve. Break all bricks
-to win. A miss costs one of three lives; the score and broken bricks remain.
+to win. When one brick remains, it takes two hits. An X marks it after the first hit;
+only breaking it earns a point. A miss costs one of three lives; the score
+and brick progress remain.
 Restart starts a new round at any time.
 
 Use Node.js 22.12 or later. Run `npm ci`, then `npx playwright install chromium`
