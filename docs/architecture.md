@@ -10,7 +10,7 @@ A round starts with 32 bricks, three lives, and zero points. The ball bounces
 off the paddle, bricks, sides, and top. Each brick gives one point. A miss costs
 one life. If lives remain, the board and score stay and the player serves again.
 Clearing all bricks wins. Losing the last life ends the round. The page shows
-the result in words. The last remaining brick takes two hits. An X marks the
+the result in words. When one brick remains, it takes two hits. An X marks the
 first hit without a point; removing the brick on the second hit gives one point.
 
 ## Boundaries and state
