@@ -4,6 +4,7 @@ test('built entry marks the final brick before it scores and the player wins', a
   test.setTimeout(180_000);
   await page.clock.install();
   await page.goto('./');
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
   await page.keyboard.press('Space');
 
   let previousBall;
@@ -11,6 +12,8 @@ test('built entry marks the final brick before it scores and the player wins', a
   let marked = false;
   let bounced = false;
   let markedY;
+  let previousVelocityY = 0;
+  let incomingDirection = 0;
   for (let elapsed = 0; elapsed < 6000; elapsed += 1) {
     await page.clock.runFor(100);
     const state = await page.evaluate(() => {
@@ -37,11 +40,12 @@ test('built entry marks the final brick before it scores and the player wins', a
     if (state.damaged && !marked) {
       marked = true;
       markedY = state.y;
+      incomingDirection = Math.sign(previousVelocityY);
       expect(state.phase).toBe('playing');
       expect(state.bricks).toHaveLength(1);
       expect(state.score).toBe(31);
       expect(state.mark).toContain('linear-gradient');
-    } else if (marked && state.damaged && state.y > markedY) {
+    } else if (marked && state.damaged && Math.sign(state.y - markedY) === -incomingDirection && incomingDirection !== 0) {
       bounced = true;
     }
     if (state.phase !== 'playing') {
@@ -54,6 +58,7 @@ test('built entry marks the final brick before it scores and the player wins', a
     if (previousBall) {
       const vx = (state.x - previousBall.x) / 0.1;
       const vy = (state.y - previousBall.y) / 0.1;
+      previousVelocityY = vy;
       if (vy > 10) {
         const time = (650 - 7 - state.y) / vy;
         const span = 600 - 2 * 7;
