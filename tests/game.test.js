@@ -70,12 +70,22 @@ test('miss preserves progress, waits for serve, and the last miss ends the round
   assert.deepEqual(game.ball, ball);
 });
 
-test('clearing the final brick wins and restart creates a fresh round', () => {
+test('the final brick bounces the first hit without scoring and the second hit wins', () => {
   const game = createGame();
   game.bricks = [game.bricks[0]];
   game.score = 31;
   game.phase = 'playing';
   const brick = game.bricks[0];
+  Object.assign(game.ball, { x: brick.x + 20, y: brick.y + brick.height + BALL_RADIUS + 1, vx: 0, vy: -300 });
+  advance(game, 0.02);
+  assert.equal(game.phase, 'playing');
+  assert.equal(game.score, 31);
+  assert.deepEqual(game.bricks, [brick]);
+  assert.equal(brick.damaged, true);
+  assert.ok(game.ball.vy > 0);
+  advance(game, 0.02);
+  assert.equal(game.score, 31);
+  assert.equal(game.bricks.length, 1);
   Object.assign(game.ball, { x: brick.x + 20, y: brick.y + brick.height + BALL_RADIUS + 1, vx: 0, vy: -300 });
   advance(game, 0.02);
   assert.equal(game.phase, 'won');
@@ -90,4 +100,41 @@ test('clearing the final brick wins and restart creates a fresh round', () => {
   assert.equal(createGame().lives, 3);
   assert.equal(createGame().score, 0);
   assert.equal(createGame().bricks.length, 32);
+  assert.equal(createGame().bricks[0].damaged, undefined);
+});
+
+test('damage survives a miss until the player serves again', () => {
+  const game = createGame();
+  game.bricks = [game.bricks[0]];
+  game.score = 31;
+  game.phase = 'playing';
+  const brick = game.bricks[0];
+  Object.assign(game.ball, { x: brick.x + 20, y: brick.y + brick.height + BALL_RADIUS + 1, vx: 0, vy: -300 });
+  advance(game, 0.02);
+  Object.assign(game.ball, { x: 10, y: HEIGHT + BALL_RADIUS - 1, vx: 0, vy: 300 });
+  advance(game, 0.02);
+  assert.equal(game.phase, 'ready');
+  assert.equal(game.lives, 2);
+  assert.equal(game.score, 31);
+  assert.equal(game.bricks[0].damaged, true);
+  serve(game);
+  Object.assign(game.ball, { x: brick.x + 20, y: brick.y + brick.height + BALL_RADIUS + 1, vx: 0, vy: -300 });
+  advance(game, 0.02);
+  assert.equal(game.phase, 'won');
+  assert.equal(game.score, 32);
+});
+
+test('simultaneous hits on the last two bricks both score', () => {
+  const game = createGame();
+  game.bricks = [
+    { x: 100, y: 80, width: 61, height: 20 },
+    { x: 169, y: 80, width: 61, height: 20 },
+  ];
+  game.score = 30;
+  game.phase = 'playing';
+  Object.assign(game.ball, { x: 165, y: 108, vx: 0, vy: -300 });
+  advance(game, 0.02);
+  assert.equal(game.phase, 'won');
+  assert.equal(game.score, 32);
+  assert.equal(game.bricks.length, 0);
 });

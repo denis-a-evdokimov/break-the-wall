@@ -12,6 +12,7 @@ const lives = document.querySelector('#lives');
 const keys = new Set();
 const pointers = new Map();
 let brickCount = -1;
+let finalBrickDamaged = false;
 
 function place(element, x, y, width, height) {
   element.style.left = `${x / WIDTH * 100}%`;
@@ -23,14 +24,16 @@ function place(element, x, y, width, height) {
 function render() {
   place(paddle, game.paddleX, PADDLE_Y, PADDLE_WIDTH, PADDLE_HEIGHT);
   place(ball, game.ball.x - BALL_RADIUS, game.ball.y - BALL_RADIUS, BALL_RADIUS * 2, BALL_RADIUS * 2);
-  if (brickCount !== game.bricks.length) {
+  const damaged = game.bricks.length === 1 && Boolean(game.bricks[0].damaged);
+  if (brickCount !== game.bricks.length || finalBrickDamaged !== damaged) {
     bricks.replaceChildren(...game.bricks.map(brick => {
       const element = document.createElement('span');
-      element.className = 'brick';
+      element.className = brick.damaged ? 'brick brick--damaged' : 'brick';
       place(element, brick.x, brick.y, brick.width, brick.height);
       return element;
     }));
     brickCount = game.bricks.length;
+    finalBrickDamaged = damaged;
   }
   score.textContent = game.score;
   lives.textContent = game.lives;
