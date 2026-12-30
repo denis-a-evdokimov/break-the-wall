@@ -91,7 +91,9 @@ button:focus-visible {
   min-height: 3rem;
   margin: 0;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .touch-controls button:active {

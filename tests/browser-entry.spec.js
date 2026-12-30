@@ -32,6 +32,11 @@ test('built entry plays a keyboard round and restarts under a repository path', 
   await expect(page.locator('#status')).toHaveText('Ball in play.');
   await page.getByRole('button', { name: 'Restart' }).click();
 
+  await page.getByRole('button', { name: 'Move left' }).focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#status')).toHaveText('Ball in play.');
+  await page.getByRole('button', { name: 'Restart' }).click();
+
   const initialLeft = await page.locator('#paddle').evaluate(element => element.style.left);
   await page.keyboard.down('ArrowLeft');
   await page.clock.runFor(1000);
@@ -78,6 +83,7 @@ test.describe('touch controls on the built entry', () => {
     await page.clock.install();
     const response = await page.goto('./');
     expect(response.status()).toBe(200);
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()));
     const cdp = await context.newCDPSession(page);
     const position = async () => Number.parseFloat(await page.locator('#paddle').evaluate(element => element.style.left));
     const touch = async (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
@@ -110,13 +116,24 @@ test.describe('touch controls on the built entry', () => {
     await touch('touchStart', [left, right]);
     await page.clock.runFor(250);
     expect(await position()).toBe(movedRight);
-    await touch('touchEnd', [right]);
+    await touch('touchEnd', [left]);
     await page.clock.runFor(250);
     expect(await position()).toBeGreaterThan(movedRight);
     await touch('touchEnd', []);
 
+    const serve = await point('Serve', 3);
+    await touch('touchStart', [left]);
+    await touch('touchStart', [left, serve]);
+    await page.clock.runFor(32);
+    await expect(page.locator('#status')).toHaveText('Ball in play.');
+    await touch('touchEnd', [serve]);
+    await touch('touchEnd', []);
+    await page.getByRole('button', { name: 'Restart' }).tap();
+    await page.clock.runFor(32);
+
     for (let remaining = 2; remaining >= 0; remaining -= 1) {
       await page.getByRole('button', { name: 'Serve' }).tap();
+      await page.clock.runFor(32);
       await expect(page.locator('#status')).toHaveText('Ball in play.');
       for (let elapsed = 0; elapsed < 90 && await page.locator('#board').getAttribute('data-phase') === 'playing'; elapsed += 1) {
         await page.clock.runFor(1000);
@@ -125,11 +142,13 @@ test.describe('touch controls on the built entry', () => {
     }
     await expect(page.locator('#status')).toHaveText('Game over. No lives left.');
     await page.getByRole('button', { name: 'Restart' }).tap();
+    await page.clock.runFor(32);
     await expect(page.locator('#lives')).toHaveText('3');
     await expect(page.locator('#score')).toHaveText('0');
     await expect(page.locator('.brick')).toHaveCount(32);
     await expect(page.locator('#status')).toHaveText('Press Space or Serve to serve.');
     await page.getByRole('button', { name: 'Serve' }).tap();
+    await page.clock.runFor(32);
     await expect(page.locator('#status')).toHaveText('Ball in play.');
     expect(failures).toEqual([]);
   });

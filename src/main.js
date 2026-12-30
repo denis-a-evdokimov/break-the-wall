@@ -46,7 +46,8 @@ function render() {
 
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
+  if (event.code === 'Space' && event.target instanceof HTMLButtonElement
+      && event.target.id !== 'left' && event.target.id !== 'right') return;
   if (event.code === 'ArrowLeft' || event.code === 'ArrowRight' || event.code === 'Space') {
     event.preventDefault();
     keys.add(event.code);
@@ -75,7 +76,9 @@ for (const [id, direction] of [['left', -1], ['right', 1]]) {
     control.addEventListener(type, event => pointers.delete(event.pointerId));
   }
 }
-document.querySelector('#serve').addEventListener('click', () => serve(game));
+const serveControl = document.querySelector('#serve');
+serveControl.addEventListener('pointerdown', () => serve(game));
+serveControl.addEventListener('click', () => serve(game));
 document.querySelector('#restart').addEventListener('click', () => {
   game = createGame();
   clearInput();
