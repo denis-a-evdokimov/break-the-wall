@@ -18,6 +18,20 @@ test('built entry plays a keyboard round and restarts under a repository path', 
   await expect(page.locator('#score')).toHaveText('0');
   await expect(page.locator('.brick')).toHaveCount(32);
 
+  const shortcutPrevented = await page.evaluate(() => {
+    const event = new KeyboardEvent('keydown', { code: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(shortcutPrevented).toBe(false);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#status')).toHaveText('Ball in play.');
+  await page.getByRole('button', { name: 'Restart' }).click();
+  await expect(page.locator('#status')).toHaveText('Press Space to serve.');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#status')).toHaveText('Ball in play.');
+  await page.getByRole('button', { name: 'Restart' }).click();
+
   const initialLeft = await page.locator('#paddle').evaluate(element => element.style.left);
   await page.keyboard.down('ArrowLeft');
   await page.clock.runFor(1000);
@@ -46,5 +60,7 @@ test('built entry plays a keyboard round and restarts under a repository path', 
   await expect(page.locator('#score')).toHaveText('0');
   await expect(page.locator('.brick')).toHaveCount(32);
   await expect(page.locator('#status')).toHaveText('Press Space to serve.');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#status')).toHaveText('Ball in play.');
   expect(failures).toEqual([]);
 });

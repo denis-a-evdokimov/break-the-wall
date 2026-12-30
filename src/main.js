@@ -44,6 +44,7 @@ function render() {
 }
 
 document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
   if (event.code === 'ArrowLeft' || event.code === 'ArrowRight' || event.code === 'Space') {
     event.preventDefault();
@@ -58,6 +59,7 @@ document.querySelector('#restart').addEventListener('click', () => {
   keys.clear();
   brickCount = -1;
   render();
+  board.focus();
 });
 
 let previous;

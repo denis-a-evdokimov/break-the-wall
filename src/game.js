@@ -59,27 +59,60 @@ function rectangleHit(ball, rectangle, duration) {
   return { time: enter, x: enterX >= enterY, y: enterY >= enterX };
 }
 
+function findHits(game, duration) {
+  const ball = game.ball;
+  const hits = [];
+  const add = (time, kind, x, y) => {
+    if (time >= 0 && time <= duration) hits.push({ time, kind, x, y });
+  };
+  if (ball.vx < 0) add((BALL_RADIUS - ball.x) / ball.vx, 'wall', true, false);
+  if (ball.vx > 0) add((WIDTH - BALL_RADIUS - ball.x) / ball.vx, 'wall', true, false);
+  if (ball.vy < 0) add((BALL_RADIUS - ball.y) / ball.vy, 'wall', false, true);
+  if (ball.vy > 0) add((HEIGHT + BALL_RADIUS - ball.y) / ball.vy, 'miss', false, false);
+
+  if (ball.vy > 0) {
+    const hit = rectangleHit(ball, { x: game.paddleX, y: PADDLE_Y, width: PADDLE_WIDTH, height: PADDLE_HEIGHT }, duration);
+    if (hit && hit.y && ball.y <= PADDLE_Y - BALL_RADIUS) hits.push({ ...hit, kind: 'paddle' });
+  }
+  for (const brick of game.bricks) {
+    const hit = rectangleHit(ball, brick, duration);
+    if (hit) hits.push({ ...hit, kind: 'brick', brick });
+  }
+  return hits;
+}
+
+function resolveHits(game, hits) {
+  const ball = game.ball;
+  if (hits.some(hit => hit.kind === 'miss')) {
+    game.lives -= 1;
+    game.phase = game.lives === 0 ? 'lost' : 'ready';
+    resetBall(game);
+    return;
+  }
+  const broken = new Set(hits.filter(hit => hit.kind === 'brick').map(hit => hit.brick));
+  if (broken.size) {
+    game.bricks = game.bricks.filter(brick => !broken.has(brick));
+    game.score += broken.size;
+    if (game.bricks.length === 0) {
+      game.phase = 'won';
+      return;
+    }
+  }
+  if (hits.some(hit => hit.kind === 'paddle')) {
+    const offset = Math.max(-1, Math.min(1, (ball.x - (game.paddleX + PADDLE_WIDTH / 2)) / (PADDLE_WIDTH / 2)));
+    ball.vx = SPEED * 0.8 * offset;
+    ball.vy = -Math.sqrt(SPEED ** 2 - ball.vx ** 2);
+  } else {
+    if (hits.some(hit => hit.x)) ball.vx *= -1;
+    if (hits.some(hit => hit.y)) ball.vy *= -1;
+  }
+}
+
 function advanceBall(game, duration) {
   const ball = game.ball;
   let remaining = duration;
   for (let iteration = 0; iteration < 8 && remaining > 0 && game.phase === 'playing'; iteration += 1) {
-    const hits = [];
-    const add = (time, kind, x, y, brick) => {
-      if (time >= 0 && time <= remaining) hits.push({ time, kind, x, y, brick });
-    };
-    if (ball.vx < 0) add((BALL_RADIUS - ball.x) / ball.vx, 'wall', true, false);
-    if (ball.vx > 0) add((WIDTH - BALL_RADIUS - ball.x) / ball.vx, 'wall', true, false);
-    if (ball.vy < 0) add((BALL_RADIUS - ball.y) / ball.vy, 'wall', false, true);
-    if (ball.vy > 0) add((HEIGHT + BALL_RADIUS - ball.y) / ball.vy, 'miss', false, false);
-
-    if (ball.vy > 0) {
-      const hit = rectangleHit(ball, { x: game.paddleX, y: PADDLE_Y, width: PADDLE_WIDTH, height: PADDLE_HEIGHT }, remaining);
-      if (hit && hit.y && ball.y <= PADDLE_Y - BALL_RADIUS) hits.push({ ...hit, kind: 'paddle' });
-    }
-    for (const brick of game.bricks) {
-      const hit = rectangleHit(ball, brick, remaining);
-      if (hit) hits.push({ ...hit, kind: 'brick', brick });
-    }
+    const hits = findHits(game, remaining);
     if (hits.length === 0) {
       ball.x += ball.vx * remaining;
       ball.y += ball.vy * remaining;
@@ -89,30 +122,7 @@ function advanceBall(game, duration) {
     ball.x += ball.vx * time;
     ball.y += ball.vy * time;
     remaining -= time;
-    const simultaneous = hits.filter(hit => Math.abs(hit.time - time) < 1e-8);
-    if (simultaneous.some(hit => hit.kind === 'miss')) {
-      game.lives -= 1;
-      game.phase = game.lives === 0 ? 'lost' : 'ready';
-      resetBall(game);
-      return;
-    }
-    const broken = new Set(simultaneous.filter(hit => hit.kind === 'brick').map(hit => hit.brick));
-    if (broken.size) {
-      game.bricks = game.bricks.filter(brick => !broken.has(brick));
-      game.score += broken.size;
-      if (game.bricks.length === 0) {
-        game.phase = 'won';
-        return;
-      }
-    }
-    if (simultaneous.some(hit => hit.kind === 'paddle')) {
-      const offset = Math.max(-1, Math.min(1, (ball.x - (game.paddleX + PADDLE_WIDTH / 2)) / (PADDLE_WIDTH / 2)));
-      ball.vx = SPEED * 0.8 * offset;
-      ball.vy = -Math.sqrt(SPEED ** 2 - ball.vx ** 2);
-    } else {
-      if (simultaneous.some(hit => hit.x)) ball.vx *= -1;
-      if (simultaneous.some(hit => hit.y)) ball.vy *= -1;
-    }
+    resolveHits(game, hits.filter(hit => Math.abs(hit.time - time) < 1e-8));
   }
 }
 
