@@ -12,3 +12,6 @@ the current source. The test serves the production build at `/break-the-wall/` a
 Chromium. Set `BROWSER_EXECUTABLE_PATH` to use an existing compatible browser.
 Run `npm run build` to build without testing. The build uses relative asset paths
 so it can also work under other site prefixes.
+
+After the owner approves a release, run the Deploy Pages workflow on `main`.
+The workflow builds that revision and publishes it to GitHub Pages.
