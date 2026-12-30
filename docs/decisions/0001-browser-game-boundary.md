@@ -22,7 +22,7 @@ Use the first option. The rules own positions, bricks, score, lives, and round s
 
 ## Consequences
 
-Rule tests can prove collision and round transitions without browser timing. Browser tests still need to prove input wiring, visible status, and asset loading under the Pages path. Review the direction of imports in the first pull request. Keep other tooling choices reversible; this proposal does not prescribe a framework or an engine.
+Rule tests can prove collision and round transitions without browser timing. Browser tests still need to prove input wiring, visible status, and asset loading under the Pages path. Review the direction of imports when the rules are implemented. Keep other tooling choices reversible; this decision does not prescribe a framework or an engine.
 
 ## Revisit when
 
@@ -30,4 +30,4 @@ If the owner demo on a portrait phone shows that the DOM playfield cannot keep i
 
 ## How to resume
 
-The owner approved this option and the brief. The skeleton can proceed. A Pages release still requires separate owner approval.
+The owner approved this option and the brief. After the skeleton is accepted, implement the playable prototype with the rules separate from the browser view. A Pages release still requires separate owner approval.
