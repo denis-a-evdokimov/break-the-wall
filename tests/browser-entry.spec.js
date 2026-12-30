@@ -83,7 +83,7 @@ test.describe('touch controls on the built entry', () => {
     await page.clock.install();
     const response = await page.goto('./');
     expect(response.status()).toBe(200);
-    await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
     const cdp = await context.newCDPSession(page);
     const position = async () => Number.parseFloat(await page.locator('#paddle').evaluate(element => element.style.left));
     const touch = async (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
