@@ -80,6 +80,26 @@ button:focus-visible {
   border-radius: 50%;
 }
 
+.touch-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.touch-controls button {
+  flex: 1;
+  min-height: 3rem;
+  margin: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-controls button:active {
+  background: #344657;
+}
+
 .controls {
   line-height: 1.5;
 }

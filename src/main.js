@@ -10,6 +10,7 @@ const status = document.querySelector('#status');
 const score = document.querySelector('#score');
 const lives = document.querySelector('#lives');
 const keys = new Set();
+const pointers = new Map();
 let brickCount = -1;
 
 function place(element, x, y, width, height) {
@@ -34,7 +35,7 @@ function render() {
   score.textContent = game.score;
   lives.textContent = game.lives;
   const message = {
-    ready: 'Press Space to serve.',
+    ready: 'Press Space or Serve to serve.',
     playing: 'Ball in play.',
     won: 'You won! All bricks cleared.',
     lost: 'Game over. No lives left.',
@@ -45,7 +46,8 @@ function render() {
 
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
+  if (event.code === 'Space' && event.target instanceof HTMLButtonElement
+      && event.target.id !== 'left' && event.target.id !== 'right') return;
   if (event.code === 'ArrowLeft' || event.code === 'ArrowRight' || event.code === 'Space') {
     event.preventDefault();
     keys.add(event.code);
@@ -53,10 +55,33 @@ document.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('keyup', event => keys.delete(event.code));
-window.addEventListener('blur', () => keys.clear());
+function clearInput() {
+  keys.clear();
+  pointers.clear();
+}
+window.addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearInput();
+});
+
+for (const [id, direction] of [['left', -1], ['right', 1]]) {
+  const control = document.querySelector(`#${id}`);
+  control.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    pointers.set(event.pointerId, direction);
+    control.setPointerCapture(event.pointerId);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    control.addEventListener(type, event => pointers.delete(event.pointerId));
+  }
+}
+const serveControl = document.querySelector('#serve');
+serveControl.addEventListener('pointerdown', () => serve(game));
+serveControl.addEventListener('click', () => serve(game));
 document.querySelector('#restart').addEventListener('click', () => {
   game = createGame();
-  keys.clear();
+  clearInput();
   brickCount = -1;
   render();
   board.focus();
@@ -65,7 +90,8 @@ document.querySelector('#restart').addEventListener('click', () => {
 let previous;
 function frame(timestamp) {
   if (previous !== undefined) {
-    const direction = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
+    const directions = new Set(pointers.values());
+    const direction = Number(keys.has('ArrowRight') || directions.has(1)) - Number(keys.has('ArrowLeft') || directions.has(-1));
     advance(game, Math.min((timestamp - previous) / 1000, 0.05), direction);
   }
   previous = timestamp;
