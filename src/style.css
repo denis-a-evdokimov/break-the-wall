@@ -10,6 +10,76 @@ body {
 
 main {
   max-width: 40rem;
-  margin: 10vh auto;
+  margin: 1rem auto;
   padding: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.summary p {
+  margin: 0;
+}
+
+.summary strong {
+  display: block;
+  font-size: 1.4rem;
+}
+
+button {
+  margin-left: auto;
+  padding: 0.6rem 1rem;
+  border: 2px solid #f5f1e8;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffd56b;
+  outline-offset: 3px;
+}
+
+#status {
+  min-height: 1.5em;
+}
+
+#board {
+  position: relative;
+  aspect-ratio: 6 / 7;
+  overflow: hidden;
+  background: #101821;
+  border: 2px solid #708398;
+}
+
+.brick, #paddle, #ball {
+  position: absolute;
+}
+
+.brick {
+  background: #f0a86b;
+  border-radius: 2px;
+}
+
+#paddle {
+  background: #a7dce2;
+  border-radius: 3px;
+}
+
+#ball {
+  background: #fff3cc;
+  border-radius: 50%;
+}
+
+.controls {
+  line-height: 1.5;
 }
